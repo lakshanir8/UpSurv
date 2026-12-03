@@ -1,0 +1,21 @@
+{
+  "name": "upsurv",
+  "version": "1.2.0",
+  "description": "Self-hosted uptime status page and API on Cloudflare Workers, D1 and pluggable monitoring sources",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler dev --test-scheduled",
+    "deploy": "npm run build && wrangler deploy",
+    "db:create": "wrangler d1 create upsurv",
+    "db:init": "wrangler d1 execute upsurv --remote --file=schema.sql",
+    "icons": "python3 tools/make-icons.py"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

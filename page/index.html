@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UpSurv</title>
+<meta name="description" content="UpSurv: self-hosted uptime status page on Cloudflare Workers"><meta name="theme-color" content="#16140f">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/icon.svg"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/assets/manifest.webmanifest">
+<meta property="og:title" content="UpSurv"><meta property="og:description" content="Self-hosted uptime status page on Cloudflare Workers"><meta property="og:image" content="/assets/og-card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3ea;--card:rgba(255,255,255,.72);--ink:#16140f;--mute:#77715f;--line:rgba(30,25,10,.09);--pri:#2563eb;--acc:#f97316;--up:#12b76a;--down:#dc3545;--warn:#f5b617;--pause:#a8a395;--none:rgba(30,25,10,.07);--sh:0 1px 2px rgba(40,30,0,.04),0 8px 24px -8px rgba(40,30,0,.10);--glow1:#fde3c4;--glow2:#cfe0ff}
+[data-t=dark]{--bg:#000;--card:rgba(255,255,255,.04);--ink:#f5f3ee;--mute:#8b887e;--line:rgba(255,255,255,.08);--none:rgba(255,255,255,.07);--pri:#6ea0ff;--sh:0 0 0 1px rgba(255,255,255,.02),0 12px 32px -12px rgba(0,0,0,.8);--glow1:#3a1d05;--glow2:#0b1d44}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;min-height:100vh;
+background:radial-gradient(900px 420px at 85% -80px,var(--glow1),transparent 70%),radial-gradient(800px 420px at 5% -60px,var(--glow2),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:880px;margin:0 auto;padding:40px 18px 80px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+h1{font-size:26px;letter-spacing:-.025em;margin:0;font-weight:700}h1 small{display:block;font-size:13px;color:var(--mute);font-weight:450;letter-spacing:0;margin-top:2px}
+.ibtn{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);color:var(--ink);border-radius:12px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer;transition:.15s}
+.ibtn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.banner{border-radius:20px;padding:22px 24px;color:#fff;font-weight:600;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:14px;margin-bottom:20px;box-shadow:0 14px 34px -14px var(--bc),inset 0 1px 0 rgba(255,255,255,.25);background:linear-gradient(135deg,var(--bc),color-mix(in srgb,var(--bc) 70%,#000))}
+.banner .dot{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25);animation:pl 2.2s infinite}@keyframes pl{50%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.banner.ok{--bc:var(--up)}.banner.bad{--bc:var(--down)}.banner.mid{--bc:var(--warn)}
+.banner span{margin-left:auto;font-weight:500;font-size:13px;opacity:.9;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:99px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 60%,transparent)}
+.pills{display:flex;gap:4px;flex-wrap:wrap;padding:4px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);border-radius:14px}
+.pill{border:0;background:transparent;color:var(--mute);border-radius:10px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer;transition:.15s}
+.pill:hover{color:var(--ink)}.pill.on{background:var(--ink);color:var(--bg)}
+.bar input,.bar select{border:1px solid var(--line);background:var(--card);backdrop-filter:blur(12px);color:var(--ink);border-radius:12px;padding:9px 13px;font:500 13px Inter,sans-serif;outline:0;transition:.15s}
+.bar input:focus,.bar select:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+.bar input{flex:1;min-width:140px}
+.dirb{width:38px;padding:8px 0;text-align:center}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:12px;box-shadow:var(--sh);transition:.2s}
+.card:hover{transform:translateY(-2px)}
+.top{display:flex;align-items:center;gap:12px}
+.name{font-weight:600;font-size:16px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}.name:hover{color:var(--pri)}
+.url{display:block;color:var(--mute);font:500 12px "JetBrains Mono",ui-monospace,monospace}
+.st{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:99px;background:color-mix(in srgb,currentColor 11%,transparent)}
+.sd{width:7px;height:7px;border-radius:50%;background:currentColor}
+.up .st{color:var(--up)}.down .st{color:var(--down)}.seems_down .st,.pending .st{color:var(--warn)}.paused .st{color:var(--pause)}
+.hist{display:flex;gap:3px;height:36px;margin:16px 0 10px}
+.hist i{flex:1;border-radius:99px;background:var(--none);cursor:default;transition:transform .12s,filter .12s}
+.hist i:hover{transform:scaleY(1.2);filter:brightness(1.1)}
+.hist i.g{background:var(--up)}.hist i.y{background:var(--warn)}.hist i.r{background:var(--down)}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.foot b{color:var(--ink);font-weight:700;font-size:15px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12px Inter,sans-serif;padding:7px 11px;border-radius:10px;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap;box-shadow:var(--sh)}
+.empty{text-align:center;color:var(--mute);padding:50px}
+@media(max-width:560px){.url{display:none}}
+@media(max-width:560px){.wrap{padding:22px 12px 60px}h1{font-size:22px}.banner{padding:16px 18px;font-size:16px;border-radius:16px}.bar{gap:8px;position:static;padding:0;background:none}
+.pills{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pill{white-space:nowrap}
+.bar input{flex:1 1 100%;order:2}.bar #sort{flex:1;order:3;min-width:0}.bar #dir{order:4}.bar #range{order:5}
+.card{padding:16px;border-radius:16px}.hist{height:30px;gap:2px;margin:14px 0 8px}
+.foot span:first-child,.foot span:last-child{display:none}.foot{justify-content:flex-start}.foot span:nth-child(2){white-space:nowrap}}
+.card{cursor:pointer}.card .chev{width:16px;height:16px;color:var(--mute);transition:transform .2s;margin-left:2px}.card.open .chev{transform:rotate(180deg)}
+.det{display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--line);cursor:default}.card.open .det{display:block;animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateY(-4px)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--none)}
+.stat small{display:block;color:var(--mute);font-size:11.5px;font-weight:500;margin-bottom:3px}.stat b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.stat b em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500;margin-left:2px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px}.seg button{border:0;background:transparent;color:var(--mute);font:500 12px Inter,sans-serif;padding:4px 10px;border-radius:7px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.hb{display:flex;gap:2px;height:26px}.hb i{flex:1;border-radius:99px;background:var(--up)}.hb i.d{background:var(--down)}.hb i.n{background:var(--none)}
+.chart{position:relative;height:170px;border:1px solid var(--line);border-radius:14px;background:var(--none);overflow:hidden}.chart svg{width:100%;height:100%;display:block}
+.nodata{color:var(--mute);font-size:13px;padding:22px;text-align:center}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:18px}}
+.brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:8px}
+</style></head><body><div class="wrap">
+<header><h1><span class="brand"><img src="/assets/icon-96.png" alt="" width="32" height="32">UpSurv</span><small id="sub">Loading…</small></h1><button class="ibtn" id="theme">Theme</button></header>
+<div class="banner ok" id="banner"><div class="dot"></div><div id="bt">Checking…</div><span id="bu"></span></div>
+<div class="bar">
+ <div class="pills" id="pills"></div>
+ <input id="q" placeholder="Search sites" aria-label="Search">
+ <select id="sort"><option value="status">Sort: status</option><option value="uptime">Sort: uptime %</option><option value="name">Sort: name A-Z</option><option value="checked">Sort: last checked</option></select>
+ <button class="ibtn dirb" id="dir" title="Reverse">↕</button>
+ <select id="range"><option value="90">90 days</option><option value="30">30 days</option><option value="7">7 days</option></select>
+</div>
+<div id="list"></div></div><div id="tip"></div>
+<script>
+/* Data contract: GET /api/uptime -> {updated, sites:[{name,url,status,uptime:{d1,d7,d30,d90},history:[pct|null ...oldest->newest],checked}]}
+   status: up|down|seems_down|pending|paused. Sites come only from the API: a new monitor appears on next poll. */
+const API='/api/uptime',$=s=>document.querySelector(s);
+const LBL={up:'Operational',down:'Down',seems_down:'Degraded',pending:'Pending',paused:'Paused'};
+const RANK={down:0,seems_down:1,pending:2,up:3,paused:4};
+let D=[],S={f:'all',sort:'status',asc:true,q:'',range:innerWidth<560?30:90,updated:null,open:new Set(),cr:{},dc:{}};
+const root=document.documentElement;
+const _qp=new URLSearchParams(location.search),_embed=_qp.has('embed');
+root.dataset.t=_qp.get('theme')||(_embed?null:localStorage.t)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+if(_embed){const _tb=$('#theme');if(_tb)_tb.style.display='none'}
+else $('#theme').onclick=()=>{root.dataset.t=localStorage.t=root.dataset.t==='dark'?'light':'dark'};
+addEventListener('message',e=>{const d=e&&e.data;if(d&&d.type==='theme'&&(d.value==='dark'||d.value==='light'))root.dataset.t=d.value});
+function demo(){const n=['alpha','beta','gamma','delta','epsilon','zeta','eta','theta','iota','kappa','lambda','mu','nu','xi'];
+ let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ return{updated:new Date().toISOString(),sites:n.map((x,i)=>{const p=i>=12,dn=i===3,dg=i===6;
+ const h=Array.from({length:90},(_,k)=>p?null:(dn&&k>=88)?0:(r()<.04?(r()<.5?96.5:80):(dg&&k>70&&r()<.3?99:100)));
+ const v=h.filter(x=>x!=null);const m=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+ const now=Math.floor(Date.now()/1000),ser=p?[]:Array.from({length:288-(dn?4:0)},(_,k)=>[now-(287-k)*300,Math.round(90+40*Math.sin(k/20)+r()*50)]);const ev=dn?[{type:1,t:now-1200,duration:1200,reason:'Connection timeout'}]:[];
+ return{name:x,url:'https://'+x+'.example.com',demoD:{rt:{series:ser},events:ev},status:p?'paused':dn?'down':dg?'seems_down':'up',uptime:{d90:m},history:h,checked:new Date(Date.now()-r()*240000).toISOString()}})}}
+async function load(){let j;try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){if(/demo/.test(location.search))j=demo();else{$('#sub').textContent='Could not load /api/uptime';$('#list').innerHTML='<div class="empty">Data source not reachable. Add ?demo to preview with sample data.</div>';return}}
+ D=(j.sites||Object.values(j.monitors||{})).map(norm);S.updated=j.updated;render();D.filter(s=>S.open.has(s.url)).forEach(s=>fetchDetail(s,true))}
+function norm(s){const u=s.uptime||{};return{name:s.name||s.url,url:s.url,status:s.status||'pending',u:{1:u.d1,7:u.d7,30:u.d30,90:u.d90},rt:s.rt||{},demoD:s.demoD,h:s.history||[],checked:s.checked||s.lastChecked,}}
+const pct=v=>v==null?'–':(v>=99.995?'100':v.toFixed(2).replace(/0$/,''))+'%';
+function ut(s,r){if(s.u[r]!=null)return s.u[r];const h=s.h.slice(-r).filter(x=>x!=null);return h.length?h.reduce((a,b)=>a+b,0)/h.length:null}
+function ago(t){if(!t)return'never';const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function render(){
+ const act=D.filter(s=>s.status!=='paused'),bad=act.filter(s=>s.status==='down'),mid=act.filter(s=>s.status==='seems_down'||s.status==='pending');
+ const b=$('#banner');b.className='banner '+(bad.length?'bad':mid.length?'mid':'ok');
+ $('#bt').textContent=bad.length?bad.length+' of '+act.length+' sites down':mid.length?mid.length+' site'+(mid.length>1?'s':'')+' degraded':'All systems operational';
+ $('#bu').textContent=D.length-act.length?(D.length-act.length)+' paused':'';
+ $('#sub').textContent=D.length+' sites · updated '+ago(S.updated);
+ const c={all:D.length};D.forEach(s=>c[s.status]=(c[s.status]||0)+1);
+ $('#pills').innerHTML=['all','up','down','seems_down','paused'].filter(k=>k==='all'||c[k]).map(k=>`<button class="pill ${S.f===k?'on':''}" data-f="${k}">${k==='all'?'All':LBL[k]} ${c[k]||0}</button>`).join('');
+ let L=D.filter(s=>(S.f==='all'||s.status===S.f)&&(s.name+s.url).toLowerCase().includes(S.q));
+ const key={status:s=>RANK[s.status]??5,uptime:s=>ut(s,S.range)??-1,name:s=>s.name.toLowerCase(),checked:s=>-new Date(s.checked||0)}[S.sort];
+ const dir=S.asc?1:-1;L.sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:a.name.localeCompare(b.name))*dir});
+ $('#list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">No sites match.</div>'}
+function card(s){const H=s.h.slice(-S.range),pad=S.range-H.length,cells=[];
+ for(let i=0;i<pad;i++)cells.push('<i data-t="No data"></i>');
+ H.forEach((v,i)=>{const d=new Date(Date.now()-(H.length-1-i)*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const cl=v==null?'':v>=99.9?'g':v>=95?'y':'r';cells.push(`<i class="${cl}" data-t="${d}: ${v==null?'No data':pct(v)+' up'}"></i>`)});
+ const host=s.url.replace(/^https?:\/\//,'');
+ const op=S.open.has(s.url);
+ return`<div class="card ${s.status} ${op?'open':''}" data-u="${esc(s.url)}"><div class="top"><div><a class="name" href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a> ${s.name===host?'':`<span class="url">${esc(host)}</span>`}</div><div class="st"><span class="sd"></span>${LBL[s.status]||s.status}</div><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg></div>
+ <div class="hist">${cells.join('')}</div><div class="foot"><span>${S.range} days ago</span><span><b>${pct(ut(s,S.range))}</b> uptime · checked ${ago(s.checked)}</span><span>Today</span></div>${op?detail(s):''}</div>`}
+function normD(j){const s=j.site||j,dt=s.detail||{},r=s.rt||{};
+ const ser=dt.series?dt.series.map(x=>({t:x.t,ping:x.ping})):(r.series||[]).map(([t,ms])=>({t:t*1000,ping:ms}));
+ if(!ser.length&&!s.events&&!s.rt&&!s.detail)return null;
+ const ev=(s.events||[]).filter(e=>e.type===1).map(e=>({t:e.t*1000,end:(e.t+(e.duration||300))*1000,reason:e.reason}));
+ let hb=dt.heartbeats?dt.heartbeats.slice():ser.map(x=>({t:x.t,up:true,ping:x.ping}));
+ if(!dt.heartbeats)ev.forEach(e=>{for(let t=e.t;t<e.end;t+=3e5)hb.push({t,up:false,ping:null})});
+ hb.sort((a,b)=>a.t-b.t);return{ser,hb:hb.slice(-60),ev,rt:r,u:s.uptime||{}}}
+function fetchDetail(s,force){const c=S.dc[s.url];if(!force&&c&&Date.now()-c.at<30000)return;S.dc[s.url]={at:Date.now(),d:c&&c.d};
+ const done=(d,err)=>{S.dc[s.url]={at:Date.now(),d:d||(c&&c.d),err:err&&!d};render()};
+ if(s.demoD)return done(normD(s.demoD));
+ fetch(API+'?site='+encodeURIComponent(s.url.replace(/^https?:\/\//,'')),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{const d=normD(j);done(d,!d)}).catch(()=>done(null,true))}
+function beats(d){const ser=(d.rt&&d.rt.series)||[],B=ser.map(([t,ms])=>({t:t*1000,up:true,ping:ms}));
+ (d.events||[]).filter(e=>e.type===1).forEach(e=>{const end=e.t+(e.duration||300);for(let t=e.t;t<end;t+=300)B.push({t:t*1000,up:false,ping:null})});
+ return B.sort((a,b)=>a.t-b.t).slice(-60)}
+function detail(s){const rt=s.rt||{},c=S.dc[s.url],d=c&&c.d;
+ if(s.status==='paused')return'<div class="det"><div class="nodata">Paused. No live checks until monitoring resumes.</div></div>';
+ if(!d)return'<div class="det"><div class="nodata">'+(c&&c.err?'Could not load details. Retrying on next refresh.':'Loading live details…')+'</div></div>';
+ const H=d.hb,last=[...d.ser].reverse().find(x=>x.ping!=null),vals=d.ser.filter(x=>x.t>Date.now()-864e5&&x.ping!=null).map(x=>x.ping);
+ const cur=d.rt.current_ms!=null?d.rt.current_ms:rt.current_ms!=null?rt.current_ms:last&&last.ping,avg=d.rt.avg_24h_ms!=null?d.rt.avg_24h_ms:rt.avg_24h_ms!=null?rt.avg_24h_ms:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+ const u1=d.u.d1!=null?d.u.d1:s.u[1],u30=d.u.d30!=null?d.u.d30:s.u[30];
+ const stat=(l,v,x)=>`<div class="stat"><small>${l}</small><b>${v==null?'–':v}<em>${v==null?'':x}</em></b></div>`,rd=v=>v==null?null:Math.round(v);
+ const hb=H.map(x=>`<i class="${x.up?'':'d'}" data-t="${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}: ${x.up?x.ping+' ms':'Down'}"></i>`).join('');
+ const evs=d.ev.slice(0,3).map(e=>`<div class="url" style="margin-top:4px">Down ${new Date(e.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${Math.max(1,Math.round((e.end-e.t)/6e4))} min${e.reason?' · '+esc(e.reason):''}</div>`).join('');
+ return`<div class="det"><div class="stats">${stat('Response (current)',rd(cur),'ms')}${stat('Avg response (24h)',rd(avg),'ms')}${stat('Uptime (24h)',u1==null?null:pct(u1).replace('%',''),'%')}${stat('Uptime (30 days)',u30==null?null:pct(u30).replace('%',''),'%')}</div>
+ <div class="sec">Heartbeat · last ${H.length} checks</div>${H.length?`<div class="hb">${hb}</div>`:'<div class="nodata">No checks recorded yet.</div>'}${evs}
+ <div class="sec">Response time<div class="seg"><button class="on">24h</button></div></div>
+ <div class="chart">${chart(d.ser,'24h',d.ev)}</div></div>`}
+function chart(ser,R,ev){ev=ev||[];const ms={'24h':864e5,'7d':6048e5,'30d':2592e6}[R],P=ser.filter(x=>x.ping!=null&&x.t>Date.now()-ms);
+ if(P.length<2)return'<div class="nodata">Not enough data for this range yet.</div>';
+ const W=innerWidth<560?380:800,Hh=170,pl=44,pb=22,t0=Math.max(Date.now()-ms,P[0].t-(Date.now()-P[0].t)*.05-6e4),SP=Date.now()-t0,mx=Math.max(...P.map(x=>x.ping))*1.15,X=t=>pl+(t-t0)/SP*(W-pl-8),Y=v=>8+(1-v/mx)*(Hh-pb-8);
+ const pts=P.map(x=>X(x.t).toFixed(1)+','+Y(x.ping).toFixed(1)),line='M'+pts.join(' L'),area=line+` L${X(P[P.length-1].t)},${Hh-pb} L${X(P[0].t)},${Hh-pb}Z`;
+ let g='';for(let i=0;i<=3;i++){const v=mx*i/3,y=Y(v);g+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">${Math.round(v)}</text>`}
+ for(let i=0;i<=4;i++){const t=t0+SP*i/4;g+=`<text x="${X(t)}" y="${Hh-6}" text-anchor="${i?i==4?'end':'middle':'start'}" font-size="11" fill="currentColor" opacity=".55">${new Date(t).toLocaleString([],SP>864e5?{month:'short',day:'numeric'}:{hour:'2-digit',minute:'2-digit'})}</text>`}
+ const med=[...P.map(x=>x.ping)].sort((a,b)=>a-b)[P.length>>1],slow=P.filter(x=>x.ping>Math.max(1000,med*3)).map(x=>`<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x.ping).toFixed(1)}" r="3.5" style="fill:var(--warn)"/>`).join(''),bands=ev.filter(e=>e.end>t0).map(e=>{const x1=Math.max(pl,X(e.t)),x2=Math.min(W-8,Math.max(X(e.end),x1+3));return`<rect x="${x1}" y="8" width="${x2-x1}" height="${Hh-pb-8}" style="fill:var(--down)" opacity=".22"/>`}).join('');
+ return`<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" style="color:var(--mute)"><defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--up)" stop-opacity=".3"/><stop offset="1" style="stop-color:var(--up)" stop-opacity="0"/></linearGradient></defs>${g}${bands}<path d="${area}" fill="url(#gr)"/><path d="${line}" fill="none" style="stroke:var(--up)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${slow}</svg>`}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#list').onclick=e=>{const c=e.target.closest('.card');if(!c||e.target.closest('a'))return;const u=c.dataset.u,s=D.find(x=>x.url===u);
+ const rb=e.target.closest('[data-r]');if(rb){S.cr[u]=rb.dataset.r;render();return}
+ if(e.target.closest('.det'))return;if(S.open.has(u))S.open.delete(u);else{S.open.add(u);if(s)fetchDetail(s)}render()};
+$('#pills').onclick=e=>{const f=e.target.dataset.f;if(f){S.f=f;render()}};
+$('#q').oninput=e=>{S.q=e.target.value.toLowerCase();render()};
+$('#sort').onchange=e=>{S.sort=e.target.value;S.asc=S.sort!=='uptime';$('#dir').textContent=S.asc?'↑':'↓';render()};
+$('#dir').onclick=()=>{S.asc=!S.asc;$('#dir').textContent=S.asc?'↑':'↓';render()};
+$('#range').onchange=e=>{S.range=+e.target.value;render()};
+$('#dir').textContent='↑';$('#range').value=S.range;
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.hist i');if(t){tip.textContent=t.dataset.t;tip.style.opacity=1;tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY-34+'px'}else tip.style.opacity=0});
+load();setInterval(load,60000);
+</script></body></html>

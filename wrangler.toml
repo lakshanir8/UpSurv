@@ -1,0 +1,25 @@
+name = "upsurv"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# Source adapter: uptimerobot | kuma | http
+SOURCE_TYPE = "uptimerobot"
+# Storage key inside the D1 kv table.
+STATE_KEY = "uptime:v1"
+# For SOURCE_TYPE = "kuma":
+# KUMA_BASE_URL = "https://kuma.example.com"
+# KUMA_STATUS_SLUG = "default"
+# For SOURCE_TYPE = "http":
+# SITES_JSON = "[{\"name\":\"Example\",\"url\":\"https://example.com\"}]"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "upsurv"
+database_id = "00000000-0000-0000-0000-000000000000"  # replace: wrangler d1 create upsurv
+
+# Secrets (wrangler secret put):
+#   UPTIMEROBOT_API_KEY   - read-only API key, for SOURCE_TYPE = "uptimerobot"

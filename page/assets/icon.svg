@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="512" height="512" role="img" aria-label="UpSurv">
+<rect width="1024" height="1024" rx="225" fill="rgb(22, 20, 15)"/>
+<polyline points="150,560 330,560 410,360 530,730 620,470 680,560 770,560" fill="none" stroke="rgb(18, 183, 106)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="830" cy="560" r="67" fill="none" stroke="rgb(249, 115, 22)" stroke-opacity=".43" stroke-width="14"/>
+<circle cx="830" cy="560" r="44" fill="rgb(249, 115, 22)"/>
+</svg>
