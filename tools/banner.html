@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#14130f;--g:#17c37b;--o:#ff7a1a;--y:#fbbf24;--r:#ef4455}
+html,body{width:1280px;height:var(--h,400px);overflow:hidden}
+body{font-family:"DejaVu Sans","Helvetica Neue",Arial,sans-serif;color:#f6f3ea;position:relative;
+ background:radial-gradient(700px 420px at 8% -10%,#1f4fa855,transparent 70%),radial-gradient(640px 420px at 100% 110%,#c4530f66,transparent 70%),#0d0c0a}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(90deg,#000 0,transparent 75%)}
+.left{position:absolute;left:84px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:18px;width:600px}
+.logo{display:flex;align-items:center;gap:20px}
+.logo svg{width:84px;height:84px;filter:drop-shadow(0 10px 24px #0008)}
+h1{font-size:92px;letter-spacing:-4px;font-weight:800;line-height:1}
+h1 span{background:linear-gradient(90deg,var(--g),#7ef0b6);-webkit-background-clip:text;color:transparent}
+p{font-size:25px;color:#b9b5a6;line-height:1.4;max-width:560px}
+.chips{display:flex;gap:10px;margin-top:4px}.chip{font-size:15px;font-weight:600;padding:7px 14px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff0d;color:#e6e2d4}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:8px}
+.win{position:absolute;right:70px;top:50%;width:520px;transform:translateY(-50%) rotate(-2.2deg);border-radius:16px;background:#121110;border:1px solid #ffffff1f;box-shadow:0 40px 80px #000a,0 0 0 1px #0006;overflow:hidden}
+.tb{height:34px;background:#1c1b18;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #ffffff10}
+.tb i{width:10px;height:10px;border-radius:50%}
+.row{margin:14px;padding:14px 16px;border-radius:12px;background:#1a1916;border:1px solid #ffffff12}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px;margin-bottom:11px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;font-weight:700}
+.ok{background:#17c37b22;color:var(--g)}.bad{background:#ef445522;color:var(--r)}
+.bars{display:flex;gap:3px;height:30px}.bars b{flex:1;border-radius:2px;background:var(--g)}
+.bars b.y{background:var(--y)}.bars b.r{background:var(--r)}
+.ft{display:flex;justify-content:space-between;font-size:12px;color:#8d8a7d;margin-top:8px}
+.tall .win{width:560px}.short .row:nth-child(3){display:none}.short .win{transform:translateY(-50%) rotate(-2deg)}
+</style>
+<body class="__CLS__"><div class="grid"></div>
+<div class="left"><div class="logo">
+<svg viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#14130f" stroke="#ffffff22" stroke-width="6"/><path d="M70 270h96l36-110 56 190 40-80h66" fill="none" stroke="#17c37b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="402" cy="270" r="26" fill="#ff7a1a"/></svg>
+<h1>Up<span>Surv</span></h1></div>
+<p>Self-hosted uptime status page on Cloudflare Workers.</p>
+<div class="chips"><span class="chip"><i></i>Workers</span><span class="chip">D1</span><span class="chip">Pluggable sources</span><span class="chip">GPL-3.0</span></div></div>
+<div class="win"><div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<div id="rows"></div></div>
+<script>
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const rows=[['api.example.com',0],['shop.example.com',1],['auth.example.com',0]];
+document.getElementById('rows').innerHTML=rows.map(([n,bad],i)=>{let b='';for(let k=0;k<44;k++){const x=r();b+=`<b class="${x<.04?'r':x<.09?'y':''}"></b>`}
+ return `<div class="row"><div class="hd">${n}<span class="pill ${bad&&i==1?'ok':'ok'}">Operational</span></div><div class="bars">${b}</div><div class="ft"><span>90 days ago</span><span>99.${90+Math.floor(r()*9)}% uptime</span><span>Today</span></div></div>`}).join('');
+</script>

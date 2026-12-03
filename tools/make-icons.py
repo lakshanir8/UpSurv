@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the UpSurv brand assets (free tooling: Pillow only).
-Outputs into page/assets (served by the worker) and docs/ (README + GitHub social preview)."""
+Outputs into page/assets (served by the worker) and docs/logo.svg. Banner and social preview come from tools/render-banner.mjs.
+"""
 import pathlib, io
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -88,6 +89,3 @@ def card(w, h, path, dark=True):
     im.save(path, optimize=True); print('wrote', path.relative_to(root))
 
 card(1200, 630, A / 'og-card.png')
-card(1280, 640, D / 'social-preview.png')
-# README banner
-card(1200, 420, D / 'banner.png')
