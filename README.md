@@ -12,7 +12,7 @@ Cron-polled, D1-backed, themeable, embeddable, open to any monitoring source.
 
 <img src="docs/media/upsurv-demo.gif" alt="UpSurv workflow: add a site, checks run, list view, per-site graphs, settings" width="100%">
 
-<sub>Add a site, let the checks run, read the list, open the graphs. [4K version (MP4)](docs/media/upsurv-demo-4k.mp4)</sub>
+<sub>Add a site, let the checks run, read the list, open the graphs. [Full-quality video (MP4)](docs/media/upsurv-demo.mp4)</sub>
 
 </div>
 
@@ -25,9 +25,29 @@ Cron-polled, D1-backed, themeable, embeddable, open to any monitoring source.
 | **90 day history** | Daily uptime bars plus 1, 7, 30 and 90 day ratios per monitor. |
 | **Detail view** | Response time, last 60 heartbeats, 24 hour latency chart, incident reasons. |
 | **Search, filter, sort** | Operational, down or paused. 30 or 90 day range. |
-| **Make it yours** | Light, dark or system theme (icon toggle). Four background gradients. Animations on or off, and `prefers-reduced-motion` is respected by default. Choices persist. |
+| **Make it yours** | Light, dark or system theme (icon toggle). Four blurred-gradient backgrounds (Ember, Aurora, Ocean, Dusk) with a blur strength slider. Animations on or off, and `prefers-reduced-motion` is respected by default. Choices persist. |
+| **Settings** | Gear menu with defaults for time range, auto-refresh, density, sort, filter, time format and timezone. Reset, plus export and import as JSON. See [Settings](#settings). |
 | **Embed mode** | Drop it in an iframe and drive its theme from the host page. |
 | **Installable** | Web manifest, maskable icons, favicon set and social card included. |
+
+## Settings
+
+Open the gear icon in the header. Everything is stored in your browser (`localStorage`); there is no server-side settings page.
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| Background | Ember, Aurora, Ocean, Dusk (light and dark variants) | Ember |
+| Blur strength | 0 to 120 | 70 |
+| Animations | On, off | On (off if `prefers-reduced-motion`) |
+| Time range | Auto, 7, 30, 90 days | Auto (30 on narrow screens, else 90) |
+| Auto-refresh | Off, 30 seconds, 1 minute, 5 minutes | 1 minute |
+| Density | Comfortable, compact | Comfortable |
+| Sort by | Status, uptime, name, last checked | Status |
+| Filter | All, operational, down, paused | All |
+| Time format | Relative, absolute | Relative |
+| Timezone | Device, UTC | Device |
+
+Reset restores every default. Export downloads `upsurv-settings.json`; Import reads it back. URL overrides for demos: `?theme=`, `?bg=`, `?anim=`.
 
 ## Tech stack
 
