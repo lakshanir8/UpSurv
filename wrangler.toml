@@ -23,3 +23,12 @@ database_id = "00000000-0000-0000-0000-000000000000"  # replace: wrangler d1 cre
 
 # Secrets (wrangler secret put):
 #   UPTIMEROBOT_API_KEY   - read-only API key, for SOURCE_TYPE = "uptimerobot"
+
+# Preview environment: UptimeRobot mode, own D1, no production state.
+[env.preview]
+name = "upsurv-preview"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "upsurv-preview"
+database_id = "08b66afd-09ab-4df7-9b45-336d80a306da"
