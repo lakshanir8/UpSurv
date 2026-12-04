@@ -1,0 +1,24 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release notes from CHANGELOG.md
+        id: notes
+        run: |
+          awk '/^## \[?'"${GITHUB_REF_NAME}"'\]?/{flag=1;next}/^## /{flag=0}flag' CHANGELOG.md > notes.md || true
+          if [ ! -s notes.md ]; then echo "See CHANGELOG.md." > notes.md; fi
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
