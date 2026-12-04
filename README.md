@@ -1,3 +1,5 @@
+[![CI](https://github.com/lakshanir8/UpSurv/actions/workflows/ci.yml/badge.svg)](https://github.com/lakshanir8/UpSurv/actions/workflows/ci.yml)
+
 <div align="center">
 
 <img src="docs/banner.png" alt="UpSurv" width="100%">
