@@ -1,6 +1,6 @@
 {
   "name": "upsurv",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Self-hosted uptime status page and API on Cloudflare Workers, D1 and pluggable monitoring sources",
   "license": "GPL-3.0-only",
   "type": "module",

@@ -28,6 +28,7 @@ Cron-polled, D1-backed, themeable, embeddable, open to any monitoring source.
 | **Make it yours** | Light, dark or system theme (icon toggle). Four blurred-gradient backgrounds (Ember, Aurora, Ocean, Dusk) with a blur strength slider. Animations on or off, and `prefers-reduced-motion` is respected by default. Choices persist. |
 | **Settings** | Gear menu with defaults for time range, auto-refresh, density, sort, filter, time format and timezone. Reset, plus export and import as JSON. See [Settings](#settings). |
 | **Embed mode** | Drop it in an iframe and drive its theme from the host page. |
+| **Brand badge** | Every page carries the mandatory "Powered by UpSurv" badge (top left, light and dark aware), built into the base template. Standalone SVGs in `page/assets/upsurv-badge-*.svg`. |
 | **Installable** | Web manifest, maskable icons, favicon set and social card included. |
 
 ## Settings
